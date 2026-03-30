@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name   String
+  email  String?  @unique
+  phone  String?
+  notes  String?
+
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId String?
+
+  deals Deal[] @relation("DealContacts")
+
+  @@index([companyId])
+  @@index([createdAt])
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name  String @unique
+  domain String?
+  notes String?
+
+  contacts Contact[]
+  deals    Deal[]
+
+  @@index([createdAt])
+}
+
+model Deal {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  title  String
+  value  Int     @default(0)
+  stage  DealStage @default(LEAD)
+  notes  String?
+
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId String?
+
+  contacts Contact[] @relation("DealContacts")
+
+  @@index([stage])
+  @@index([companyId])
+  @@index([createdAt])
+}
+
+enum DealStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
